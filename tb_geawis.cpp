@@ -43,20 +43,56 @@ void getDataFromFile(const char *fileName, Particle_T *particles) {
       std::cerr << "Failed to open " << fileName << std::endl;
       exit(1);
     }
+    std::string header;
+    if (!std::getline(difs, header) ||
+        header.find("iEvent") == std::string::npos) {
+      throw std::runtime_error("Missing CSV header");
+    }
     first = false;
   }
   unsigned int ievent, iparticle;
+  unsigned int currentEvent = 0;
   char comma;
-  for(unsigned int i = 0; i < NPARTICLES; i++) {
-    difs
-      >> ievent >> comma
-      >> iparticle >> comma
-      >> particles[i].hwPt >> comma
-      >> particles[i].hwEta >> comma
-      >> particles[i].hwPhi >> comma
-      >> particles[i].pid.bits >> comma
-      >> particles[i].reliso >> comma
-      >> particles[i].shoshape;
+  for (unsigned int i = 0; i < NPARTICLES; i++) {
+    double pt, reliso, shoshape;
+    int eta, phi;
+    unsigned int pid;
+
+    if (!(difs
+          >> ievent >> comma
+          >> iparticle >> comma
+          >> pt >> comma
+          >> eta >> comma
+          >> phi >> comma
+          >> pid >> comma
+          >> reliso >> comma
+          >> shoshape)) {
+      throw std::runtime_error(
+        "Failed to read particle " + std::to_string(i));
+    }
+
+    if (i == 0) {
+      currentEvent = ievent;
+    }
+
+    if (ievent != currentEvent || iparticle != i) {
+      std::cerr
+        << "Loop index: " << i
+        << ", CSV event: " << ievent
+        << ", CSV particle: " << iparticle
+        << ", expected event: " << currentEvent
+        << std::endl;
+      throw std::runtime_error(
+        "Expected particle " + std::to_string(i) +
+        " in event " + std::to_string(currentEvent));
+    }
+
+    particles[i].hwPt = pt;
+    particles[i].hwEta = eta;
+    particles[i].hwPhi = phi;
+    particles[i].pid.bits = pid;
+    particles[i].reliso = reliso;
+    particles[i].shoshape = shoshape;
   }
 }
 
