@@ -1,0 +1,9 @@
+sample,feature,mean_error,fraction_of_combined_mean_score
+minbias,pt_error,0.019772802,0.011038111
+minbias,eta_error,0.9713854,0.54227316
+minbias,sinphi_error,0.5595837,0.312386
+minbias,cosphi_error,0.24057934,0.13430274
+hllhc-z,pt_error,0.039904885,0.022077542
+hllhc-z,eta_error,0.9691129,0.53616565
+hllhc-z,sinphi_error,0.5577951,0.30860242
+hllhc-z,cosphi_error,0.24067502,0.13315444
